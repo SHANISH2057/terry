@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Upload</title>
+  <style>
+    body { background: #0f0c29; color: #00f0ff; font-family: monospace; padding: 2rem; }
+    input, button { margin: 10px; padding: 8px; }
+    button { background: #ff00ff; color: white; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>📁 Upload a File (Test)</h2>
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="file" required />
+    <button type="submit">Upload to Server</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      const res = await fetch('http://localhost:5000/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await res.json();
+      const resultDiv = document.getElementById('result');
+
+      if (data.success) {
+        resultDiv.innerHTML = `
+          <h3>✅ Success!</h3>
+          <p><b>Filename:</b> ${data.filename}</p>
+          <p><b>Hash:</b> <code>${data.contentHash}</code></p>
+          <p><i>This hash proves you own this file!</i></p>
+        `;
+      } else {
+        resultDiv.innerHTML = `<p style="color:red">❌ Error: ${data.error}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>
